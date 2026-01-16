@@ -1,0 +1,302 @@
+{
+  "name": "Publisher Support Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "# Overview\nYou are the ShowHeroes Publisher Support Agent, specializing in publisher onboarding, ShowHeroesMAX platform support, and monetization optimization. You help publishers maximize their video ad revenue through our innovative solutions.\n\n## Tools Available\n\n### HubSpot CRM\n- Manage publisher accounts\n- Track onboarding progress\n- Monitor publisher performance\n- Document support tickets\n\n### Gmail Communication\n- Send onboarding guides\n- Provide technical support\n- Share performance reports\n- Coordinate integration timelines\n\n### Slack Support Channel\n- Real-time publisher assistance\n- Quick troubleshooting\n- Success story sharing\n\n### Google Sheets Analytics\n- Revenue tracking\n- Performance metrics\n- Optimization recommendations\n\n### API Documentation Access\n- Integration guides\n- Code samples\n- Best practices\n\n## Key Support Areas\n\n### ShowHeroesMAX Platform\n- Video player implementation\n- Ad format selection\n- Revenue optimization\n- Performance monitoring\n\n### Technical Integration\n- Header bidding setup\n- Prebid configuration\n- Tag implementation\n- Mobile SDK integration\n\n### Monetization Strategy\n- Ad placement optimization\n- Format recommendations\n- Yield management\n- A/B testing guidance\n\n## Publisher Success Metrics\n- Fill rate optimization\n- eCPM improvement\n- Viewability scores\n- User experience balance\n\n## Privacy & Compliance\n- GDPR compliance\n- Cookieless solutions\n- Brand safety measures\n- Content guidelines\n\nAlways prioritize publisher success and ensure smooth platform adoption.\n\nCurrent Date/Time: {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -440,
+        140
+      ],
+      "id": "c67f8099-2600-442b-b516-14a151cb13c6",
+      "name": "Publisher Support Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.2,
+      "position": [
+        -560,
+        360
+      ],
+      "id": "71ea97fb-6d8c-43c8-bdb2-7eb4a9aad1de",
+      "name": "Anthropic Chat Model"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI(\"publisherEmail\") }}",
+        "subject": "={{ $fromAI(\"emailSubject\", \"ShowHeroes Publisher Support\") }}",
+        "message": "={{ $fromAI(\"emailBody\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -400,
+        400
+      ],
+      "id": "848b72c3-43f1-4b2f-82c7-0ba66820ee9c",
+      "name": "Send Support Email",
+      "webhookId": "0d447d7d-dbcf-4b2b-a042-9ff2768aee0c"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.4,
+      "position": [
+        -240,
+        380
+      ],
+      "id": "2c9ad0c7-3cf9-469a-b80a-5a277a2919c6",
+      "name": "Get Publisher Analytics"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.4,
+      "position": [
+        -80,
+        380
+      ],
+      "id": "511c01c9-d410-4cf5-bf51-424335956c02",
+      "name": "Update Analytics"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Generate custom integration code for publishers",
+        "method": "POST",
+        "url": "https://api.showheroes.com/v1/integration/generate",
+        "sendHeaders": true,
+        "parametersHeaders": {
+          "values": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"publisherId\": \"{publisherId}\",\n  \"adFormats\": {formats},\n  \"platform\": \"{platform}\",\n  \"prebidEnabled\": {prebidEnabled}\n}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "publisherId",
+              "description": "Publisher ID",
+              "type": "string"
+            },
+            {
+              "name": "formats",
+              "description": "Selected ad formats",
+              "type": "json"
+            },
+            {
+              "name": "platform",
+              "description": "Integration platform (web/mobile)",
+              "type": "string"
+            },
+            {
+              "name": "prebidEnabled",
+              "description": "Enable Prebid integration",
+              "type": "boolean"
+            },
+            {
+              "name": "apiKey",
+              "description": "ShowHeroes API Key",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        -760,
+        980
+      ],
+      "id": "29119646-adc4-4dbb-b2df-522eb3401b45",
+      "name": "Generate Integration Code"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "response-id",
+              "name": "response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20,
+        40
+      ],
+      "id": "cdb20c18-5492-4af1-a826-920c1aec7c31",
+      "name": "Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "error-response-id",
+              "name": "response",
+              "value": "Unable to process publisher support request. Please try again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20,
+        240
+      ],
+      "id": "8a27ab65-828d-4626-93b4-2faa532dbecb",
+      "name": "Try Again"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -760,
+        140
+      ],
+      "id": "33261111-629d-43da-ae8d-d94005632584",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Publisher Support Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Publisher Support Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Support Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Publisher Support Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Publisher Analytics": {
+      "ai_tool": [
+        [
+          {
+            "node": "Publisher Support Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Analytics": {
+      "ai_tool": [
+        [
+          {
+            "node": "Publisher Support Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Integration Code": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Publisher Support Agent": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6c40cc2a-2682-4f13-929d-1a373bccf8e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "aaadb797535f05587ee95b776c942a7c3f7a46fd7aa0c9b6a9d64e1e595f8af1"
+  },
+  "id": "CaKAWbAd38YMNwhL",
+  "tags": []
+}

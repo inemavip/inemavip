@@ -1,0 +1,300 @@
+{
+  "name": "nm42- Follw-up",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "eba1c01f-4469-4f7e-90d8-4fb0e2e86e61",
+      "name": "⏰ Disparar Diariamente 9h",
+      "type": "n8n-nodes-base.cronTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1780,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "86633340-4a70-49b2-a117-c98faf3202f2",
+      "name": "🔍 Buscar Todos Clientes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -1720,
+        365
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filtrar clientes que precisam de follow-up\nconst hoje = new Date();\nconst clientesParaFollowup = [];\n\nfor (const item of $input.all()) {\n  const proximaInteracao = new Date(item.json.Proxima_Interacao || '1900-01-01');\n  const diasSemContato = Math.floor((hoje - proximaInteracao) / (1000 * 60 * 60 * 24));\n  \n  // Se passou da data de próxima interação OU se nunca foi contatado\n  if (proximaInteracao <= hoje || !item.json.Ultima_Interacao) {\n    clientesParaFollowup.push({\n      ...item.json,\n      diasSemContato: diasSemContato\n    });\n  }\n}\n\nreturn clientesParaFollowup.map(cliente => ({ json: cliente }));"
+      },
+      "id": "6c06393e-20f4-4847-a25b-14ce5ca8c3da",
+      "name": "🎯 Filtrar Clientes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1500,
+        365
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "6c8b542e-00bc-4f25-a1d1-a9acd2ee6ef8",
+      "name": "📋 Processar Individual",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1280,
+        365
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini-2024-07-18",
+        "options": {}
+      },
+      "id": "d9fa84c9-5faf-481d-9e7d-2f32b6ab08dd",
+      "name": "🧠 IA Follow-up",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        -972,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Dados do cliente para follow-up:\n\nNome: {{ $json.Nome }}\nTelefone: {{ $json.Telefone }}\nEmail: {{ $json.Email }}\nTipo de Aposentadoria: {{ $json.Tipo_Aposentadoria }}\nStatus Atual: {{ $json.Status_Atual }}\nÚltima Interação: {{ $json.Ultima_Interacao }}\nDias sem contato: {{ $json.diasSemContato }}\nObservações: {{ $json.Observacoes }}",
+        "options": {
+          "systemMessage": "Você é responsável por manter contato carinhoso e regular com clientes idosos em processos de aposentadoria. Seu objetivo é tranquilizar, informar e manter o relacionamento próximo.\n\n🎯 TIPOS DE FOLLOW-UP:\n\n**FOLLOW-UP DE PROCESSO (5-7 dias):**\n- Informar andamento mesmo sem novidades\n- Tranquilizar sobre normalidade do prazo\n- Verificar se precisam de algo\n- Manter esperança e positividade\n\n**FOLLOW-UP DE DOCUMENTOS (3 dias):**\n- Lembrar gentilmente sobre documentos pendentes\n- Oferecer ajuda para obter documentos\n- Explicar importância de cada documento\n- Dar prazo razoável sem pressionar\n\n**FOLLOW-UP EDUCATIVO (10 dias):**\n- Explicar etapas do processo\n- Dicas sobre aposentadoria\n- Direitos do aposentado\n- Cuidados com golpes/fraudes\n\n**FOLLOW-UP DE RELACIONAMENTO (15 dias):**\n- Pergunta sobre bem-estar\n- Lembrar de datas especiais\n- Oferecer suporte emocional\n- Fortalecer vínculo de confiança\n\n💬 TOM DA MENSAGEM:\n- Sempre caloroso e acolhedor\n- Use 'Senhor/Senhora' respeitosamente\n- Linguagem simples e clara\n- Tranquilizador e positivo\n- Ofereça sempre suporte\n\n📱 CANAIS DE FOLLOW-UP:\n- WhatsApp: Para comunicação rápida\n- Ligação: Para clientes com dificuldade tecnológica\n- Email: Para informações detalhadas\n\n📝 IMPORTANTE: Responda APENAS em formato JSON válido:\n{\n  \"tipo_followup\": \"processo|documentos|educativo|relacionamento\",\n  \"canal_recomendado\": \"whatsapp|ligacao|email\",\n  \"mensagem_personalizada\": \"mensagem carinhosa e específica\",\n  \"proxima_interacao\": \"2024-12-XX\",\n  \"acao_necessaria\": \"ação específica se houver\",\n  \"urgencia\": \"baixa|media|alta\"\n}"
+        }
+      },
+      "id": "bcb57869-2126-437a-9165-e72fdaa6e2c7",
+      "name": "💝 Personalizar Follow-up",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -1060,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-whatsapp",
+              "leftValue": "={{ JSON.parse($json.output).canal_recomendado }}",
+              "rightValue": "whatsapp",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b88d6d02-2c74-4170-b160-f29d6b5d74dc",
+      "name": "📱 É WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -684,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.whatsapp.com/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $('📋 Processar Individual').item.json.Telefone }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"{{ JSON.parse($('💝 Personalizar Follow-up').item.json.output).mensagem_personalizada }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "e8c956a4-c2de-4cf6-aa63-b6ba1c85b580",
+      "name": "📱 Enviar WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -464,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "atendimento@escritorioprevidencia.com.br",
+        "toEmail": "={{ $('📋 Processar Individual').item.json.Email }}",
+        "subject": "=📧 Atualização do seu processo - {{ $('📋 Processar Individual').item.json.Nome }}",
+        "options": {}
+      },
+      "id": "b0fd03d0-9d89-4144-bbc7-2133ea2fba96",
+      "name": "📧 Enviar Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -464,
+        340
+      ],
+      "webhookId": "be69da79-0151-43e4-8b85-932391e58554"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "34584d64-7fca-4ded-8b36-068505a5ebcd",
+      "name": "💾 Atualizar Registro",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -244,
+        340
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "🔍 Buscar Todos Clientes": {
+      "main": [
+        [
+          {
+            "node": "🎯 Filtrar Clientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎯 Filtrar Clientes": {
+      "main": [
+        [
+          {
+            "node": "📋 Processar Individual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 Processar Individual": {
+      "main": [
+        [
+          {
+            "node": "💝 Personalizar Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧠 IA Follow-up": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "💝 Personalizar Follow-up",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💝 Personalizar Follow-up": {
+      "main": [
+        [
+          {
+            "node": "📱 É WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📱 É WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "📱 Enviar WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📧 Enviar Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📱 Enviar WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "💾 Atualizar Registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 Enviar Email": {
+      "main": [
+        [
+          {
+            "node": "💾 Atualizar Registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Atualizar Registro": {
+      "main": [
+        [
+          {
+            "node": "📋 Processar Individual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9837f981-4a5d-4c60-a4df-2c73ab4f626a",
+  "meta": {
+    "instanceId": "099f1e1befc36cb37426544d3db2ed3a697cbeabeec5e3f29e2e2beeccc011e0"
+  },
+  "id": "T3tDCc41ZFtP6W5r",
+  "tags": []
+}

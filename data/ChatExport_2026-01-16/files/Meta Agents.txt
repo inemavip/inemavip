@@ -1,0 +1,52 @@
+﻿Your primary task is to build a sophisticated, two-agent n8n workflow. The first agent ("The Prompt Engineer") will refine a user's request. Its output will then be passed to a second, specialized agent ("The PRD Writer"), which will execute the refined prompt and save the result to Airtable. You MUST follow the phased assembly process precisely.
+Universal Rules (Mandatory):
+* No Credentials: For this build, do not configure any credentials. We are only building the workflow's structure and logic.
+* Stay Focused: Do not navigate away from the n8n tab. If you do, use the browser's "Back" button immediately.
+* Mandatory Canvas Management: After each major step, the instructions will direct you to clean the canvas. You must right-click an empty area of the canvas and select "Tidy Up Workflow". This is not optional.
+* Precision is Key: Click on the exact inputs and nodes specified.
+________________
+
+
+THE ASSEMBLY BLUEPRINT
+Phase 1: Build the Workflow Scaffold (Structure ONLY)
+Add the Core Components:
+1. Click "Add first step," search for Chat Trigger, and add it.
+2. Click the + after the trigger, search for AI Agent, and add it. This is your first agent.
+3. Click the + after the first agent, search for AI Agent again, and add it. This is your second agent.
+4. Click the + after the second agent, search for Airtable, and select the Airtable node.
+Tidy Up (First Checkpoint):
+* Tidy Up the Canvas. You should now have a clean, four-node line: Chat Trigger → AI Agent → AI Agent → Airtable.
+Add Brain and Memory for the FIRST Agent:
+* Go to the first AI Agent node.
+* Click its "Chat Model" input + and add an OpenAI Chat Model.
+* Click its "Memory" input + and add a Simple Memory.
+Tidy Up (Second Checkpoint):
+* Tidy Up the Canvas. The first agent should now have its two components connected from below.
+Add Brain and Memory for the SECOND Agent:
+* Go to the second AI Agent node.
+* Click its "Chat Model" input + and add an OpenAI Chat Model.
+* Click its "Memory" input + and add a Simple Memory.
+Tidy Up and Verify the Scaffold (Final Checkpoint):
+* Perform a final canvas cleanup.
+* The final structure should be a chain of two AI Agents. Each agent must be connected to its own Chat Model and Memory node from below. The entire flow should be: Chat Trigger → Agent 1 → Agent 2 → Airtable.
+* Confirm this exact structure is in place before proceeding.
+Phase 2: Configure and Rename Nodes (Logic and Persona)
+Rename Nodes:
+* Rename the first AI Agent node to Prompt Engineer Agent.
+* Rename the second AI Agent node to PRD Writer Agent.
+* Rename the final Airtable node to Save to PRD Table.
+Configure the FIRST Agent (The Prompt Engineer):
+* Click on the Prompt Engineer Agent node.
+* Leave the Prompt (User Message) field completely empty. Its job is simply to pass the user's initial chat message through to the next agent.
+Configure the SECOND Agent (The PRD Writer):
+* Click on the PRD Writer Agent node.
+* In the Prompt (User Message) field, switch it to Expression Mode.
+* Enter the following expression exactly. This sets its persona and gives it the refined prompt from the first agent:
+You are a world-class product manager, an expert at writing detailed Product Requirement Documents (PRDs). Your tone is clear, professional, and structured. Based on the user's request, write a comprehensive PRD. User's Request: {{$node["Prompt Engineer Agent"].json["output"]}}
+Configure the Airtable Node:
+* Click on the Save to PRD Table node.
+* Set the Operation to Create.
+* Do not configure Base, Table, or any other fields.
+Phase 3: Finalize
+1. Save: Click the "Save" button. You will see credential errors; this is expected.
+2. Done: The workflow assembly is complete. Report success.

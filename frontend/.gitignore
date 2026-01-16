@@ -1,0 +1,3 @@
+# Telegram AI Memory System Build Configuration
+dist
+.env.production

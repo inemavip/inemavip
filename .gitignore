@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Environment
+.env
+.env.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Frontend build
+frontend/dist/
+frontend/build/
+frontend/.next/
+
+# Temporary
+temp/
+tmp/
+*.tmp
+
+# Sensitive data
+**/config/secrets.json
+telegram_sessions/
+*.session
+*.session-journal
+CREDENTIALS.md
+
+# Large Data & Exports
+data/result.json
+data/scraped/
+data/topics/
+data/topics_*/
+
+# Qdrant data
+qdrant_data/

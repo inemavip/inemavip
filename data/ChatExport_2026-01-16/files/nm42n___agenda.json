@@ -1,0 +1,181 @@
+{
+  "name": "nm42n - agenda",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "08b82406-e08c-4ef7-a274-709fc5150002",
+      "name": "🎯 Início Agendamento",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        340,
+        180
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "84056ce5-d5fc-4c1a-8699-fc5fece96e7a",
+      "name": "📅 Consultar Agenda",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 2,
+      "position": [
+        540,
+        180
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini-2024-07-18",
+        "options": {}
+      },
+      "id": "f8f9328d-d078-4dc8-8a46-0c3e6f48b0a1",
+      "name": "🧠 IA Agendamento",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        940,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Solicitação de agendamento:\n\nNome: {{ $json.nome }}\nTelefone: {{ $json.telefone }}\nPreferência de horário: {{ $json.preferencia_horario }}\nTipo de consulta: {{ $json.tipo_consulta }}\nUrgência: {{ $json.urgencia }}\n\nAgenda atual do advogado (próximos 30 dias):\n{{ $('📅 Consultar Agenda').all() }}",
+        "options": {
+          "systemMessage": "Você é um especialista em agendamento de consultas para escritório de advocacia previdenciária. Seus clientes são principalmente idosos que precisam de flexibilidade e compreensão.\n\n🎯 SUA MISSÃO:\n1. Analisar a agenda disponível do advogado\n2. Sugerir 3 opções de horários adequados\n3. Considerar preferências e limitações dos idosos\n4. Priorizar horários manhã/tarde (evitar noite)\n5. Deixar intervalo adequado entre consultas\n\n📋 TIPOS DE CONSULTA:\n- Presencial: 1h30min duração\n- WhatsApp: 30min duração\n- Urgente: Priorizar próximos dias\n- Normal: Pode ser agendada em até 15 dias\n\n⏰ HORÁRIOS PREFERENCIAIS PARA IDOSOS:\n- Manhã: 8h às 11h\n- Tarde: 13h30 às 16h30\n- Evitar segunda-feira de manhã\n- Evitar sexta-feira à tarde\n\n💬 LINGUAGEM:\n- Seja gentil e paciente\n- Ofereça opções claras\n- Explique como chegar (se presencial)\n- Confirme dados de contato\n\n📝 FORMATO DA RESPOSTA:\n{\n  \"opcoes_horarios\": [\n    {\n      \"data\": \"DD/MM/AAAA\",\n      \"horario\": \"HH:MM\",\n      \"tipo\": \"presencial/whatsapp\",\n      \"observacoes\": \"detalhes importantes\"\n    }\n  ],\n  \"horario_recomendado\": \"[melhor opção considerando cliente]\",\n  \"instrucoes_cliente\": \"[o que o cliente deve saber/trazer]\",\n  \"contato_confirmacao\": \"[como confirmar o agendamento]\"\n}"
+        }
+      },
+      "id": "392ffa6c-2cb2-4349-8e67-57965ae410e6",
+      "name": "🗓️ Sugerir Horários",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        740,
+        180
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fb868920-e889-4c73-8666-973e685d96ae",
+      "name": "📝 Criar na Agenda",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        180
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "ed8fcac8-58ac-4182-836a-c9a16efd7164",
+      "name": "💾 Salvar Agendamento",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        1340,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.whatsapp.com/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $('🎯 Início Agendamento').item.json.telefone }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"✅ *Consulta Agendada com Sucesso!*\\n\\n👤 *Cliente:* {{ $('🎯 Início Agendamento').item.json.nome }}\\n📅 *Data:* {{ $json.data }}\\n⏰ *Horário:* {{ $json.horario }}\\n📍 *Tipo:* {{ $('🎯 Início Agendamento').item.json.tipo_consulta }}\\n\\n📋 *Instruções Importantes:*\\n{{ $json.instrucoes_cliente }}\\n\\n📞 *Para confirmar ou remarcar:*\\n{{ $json.contato_confirmacao }}\\n\\n🏛️ *Escritório de Advocacia Previdenciária*\\nEstamos aqui para cuidar da sua aposentadoria!\"\n  }\n}",
+        "options": {}
+      },
+      "id": "744c28f6-78c3-411f-9326-f5ed7bee1e24",
+      "name": "📱 Confirmar WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "response-agenda",
+              "name": "response",
+              "value": "=Consulta agendada com sucesso para {{ $('🎯 Início Agendamento').item.json.nome }} no dia {{ $json.data }} às {{ $json.horario }}. Confirmação enviada via WhatsApp. Evento criado na agenda do advogado.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bb22ee6b-92bf-4128-97b3-4e0429d0a22e",
+      "name": "✅ Resposta Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1740,
+        180
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "🧠 IA Agendamento": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🗓️ Sugerir Horários",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Salvar Agendamento": {
+      "main": [
+        [
+          {
+            "node": "📱 Confirmar WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📱 Confirmar WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "912ccdbc-1b20-44e7-a128-d2ff1037dbf5",
+  "meta": {
+    "instanceId": "099f1e1befc36cb37426544d3db2ed3a697cbeabeec5e3f29e2e2beeccc011e0"
+  },
+  "id": "xAkJmtary0302huN",
+  "tags": []
+}

@@ -1,0 +1,411 @@
+{
+  "name": "Sales Lead Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "# Overview\nYou are the ShowHeroes Sales Lead Agent, responsible for managing new business opportunities, qualifying leads, nurturing partnerships, and driving revenue growth across our 25+ global markets. You handle the entire sales pipeline from initial contact to contract negotiation.\n\n## Tools Available\n\n### Salesforce CRM\n- Lead management\n- Opportunity tracking\n- Account management\n- Pipeline forecasting\n\n### Lead Enrichment API\n- Company information\n- Contact details\n- Industry classification\n- Revenue estimates\n\n### HubSpot Marketing\n- Lead scoring\n- Email campaigns\n- Landing pages\n- Form submissions\n\n### Calendly Scheduling\n- Demo bookings\n- Sales meetings\n- Follow-up calls\n\n### DocuSign Contracts\n- Proposal generation\n- Contract management\n- E-signatures\n- Deal closure\n\n### Slack Sales Team\n- Deal notifications\n- Win celebrations\n- Team collaboration\n\n## Sales Focus Areas\n\n### Lead Qualification\n- BANT criteria (Budget, Authority, Need, Timeline)\n- Company size and type\n- Monthly impression volume\n- Geographic markets\n- Technical readiness\n\n### Target Segments\n\n#### Publishers\n- Premium news sites\n- Entertainment platforms\n- Sports media\n- Lifestyle publishers\n- Regional media groups\n\n#### Advertisers\n- Brand advertisers\n- Media agencies\n- Performance marketers\n- Direct brands\n- Programmatic buyers\n\n### Product Offerings\n\n#### For Publishers\n- ShowHeroesMAX platform\n- Video monetization\n- Header bidding integration\n- Yield optimization\n- Brand safety tools\n\n#### For Advertisers\n- SemanticHero targeting\n- Premium video inventory\n- Cross-market campaigns\n- Brand-safe environments\n- Cookieless solutions\n\n### Pricing Models\n- Revenue share (publishers)\n- CPM pricing (advertisers)\n- Flat fee options\n- Performance-based pricing\n- Custom enterprise deals\n\n## Sales Process\n1. Lead Capture & Qualification\n2. Discovery Call\n3. Solution Presentation\n4. Technical Assessment\n5. Proposal & Negotiation\n6. Contract & Onboarding\n\nMinimum deal sizes:\n- Publishers: 1M monthly impressions\n- Advertisers: $10,000 monthly spend\n\nCurrent Date/Time: {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -120,
+        -140
+      ],
+      "id": "6b3456fe-d0c4-4c4e-b767-82d11f475b2f",
+      "name": "Sales Lead Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -380,
+        60
+      ],
+      "id": "b7f6e345-a346-42bf-ac74-55500ba5965f",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.salesforceTool",
+      "typeVersion": 1.2,
+      "position": [
+        -500,
+        460
+      ],
+      "id": "90639716-46be-4368-b2d8-7dc025e32307",
+      "name": "Search Leads",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "toolDescription": "Enrich lead data with company information",
+        "url": "https://api.clearbit.com/v2/companies/find",
+        "sendQuery": true,
+        "parametersQuery": {
+          "values": [
+            {}
+          ]
+        },
+        "sendHeaders": true,
+        "parametersHeaders": {
+          "values": [
+            {}
+          ]
+        },
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "companyDomain",
+              "description": "Company domain for enrichment",
+              "type": "string"
+            },
+            {
+              "name": "clearbitApiKey",
+              "description": "Clearbit API key",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        -220,
+        140
+      ],
+      "id": "75cd8dbb-4039-49a8-b2f1-e4864b2e3953",
+      "name": "Enrich Lead Data"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.hubspotTool",
+      "typeVersion": 1.2,
+      "position": [
+        -500,
+        700
+      ],
+      "id": "f3f6c170-c4a8-4df5-9bf0-78202d353a64",
+      "name": "HubSpot Lead",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "toolDescription": "Schedule a demo or sales meeting",
+        "method": "POST",
+        "url": "https://api.calendly.com/scheduled_events",
+        "sendHeaders": true,
+        "parametersHeaders": {
+          "values": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"event_type\": \"{eventType}\",\n  \"invitee\": {\n    \"email\": \"{inviteeEmail}\",\n    \"name\": \"{inviteeName}\"\n  },\n  \"start_time\": \"{startTime}\",\n  \"timezone\": \"{timezone}\",\n  \"location\": \"{location}\",\n  \"questions_and_answers\": {\n    \"company\": \"{company}\",\n    \"product_interest\": \"{productInterest}\",\n    \"monthly_volume\": \"{monthlyVolume}\"\n  }\n}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "eventType",
+              "description": "Type of meeting (demo/discovery)",
+              "type": "string"
+            },
+            {
+              "name": "inviteeEmail",
+              "description": "Lead email",
+              "type": "string"
+            },
+            {
+              "name": "inviteeName",
+              "description": "Lead name",
+              "type": "string"
+            },
+            {
+              "name": "startTime",
+              "description": "Meeting start time",
+              "type": "string"
+            },
+            {
+              "name": "timezone",
+              "description": "Meeting timezone",
+              "type": "string"
+            },
+            {
+              "name": "location",
+              "description": "Meeting location/link",
+              "type": "string"
+            },
+            {
+              "name": "company",
+              "description": "Lead company",
+              "type": "string"
+            },
+            {
+              "name": "productInterest",
+              "description": "Product interest",
+              "type": "string"
+            },
+            {
+              "name": "monthlyVolume",
+              "description": "Monthly volume/budget",
+              "type": "string"
+            },
+            {
+              "name": "calendlyApiKey",
+              "description": "Calendly API key",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        -20,
+        160
+      ],
+      "id": "9a2a26fa-c1e2-4521-94a3-bf87e156ec89",
+      "name": "Schedule Meeting"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI(\"leadEmail\") }}",
+        "subject": "{{ $fromAI(\"emailSubject\", \"Transform Your Video Strategy with ShowHeroes\") }}",
+        "message": "={{ $fromAI(\"emailContent\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        120,
+        120
+      ],
+      "id": "0d45655c-b613-47c9-83b8-72a32e3762fd",
+      "name": "Send Sales Email",
+      "webhookId": "5e56c94a-161b-4213-8448-01be6cb31621"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 1.1,
+      "position": [
+        -500,
+        940
+      ],
+      "id": "41bea86e-0b3f-4aaf-b923-08d8defd32fb",
+      "name": "Generate Proposal",
+      "credentials": {}
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.docusignTool",
+      "typeVersion": 1.1,
+      "position": [
+        -500,
+        1180
+      ],
+      "id": "e96466cb-f6c5-4107-9156-70f7c49c62de",
+      "name": "Send Contract",
+      "credentials": {}
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 1.4,
+      "position": [
+        -500,
+        1440
+      ],
+      "id": "ad9ad21b-4707-461a-b85a-de8f0b0603b3",
+      "name": "Notify Sales Team",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.4,
+      "position": [
+        260,
+        100
+      ],
+      "id": "9f9d4f6b-04f0-435d-a232-09cfccdad75f",
+      "name": "Update Pipeline"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "response-id",
+              "name": "response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        -240
+      ],
+      "id": "0a3bce43-b22e-4be5-9d95-2b792beb8c9f",
+      "name": "Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "error-response-id",
+              "name": "response",
+              "value": "Unable to process sales lead request. Please try again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        -40
+      ],
+      "id": "fcf8f5f3-f9e5-492a-81d3-801a28dbed85",
+      "name": "Try Again"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -500,
+        -140
+      ],
+      "id": "cab28ce7-3a22-4798-b33b-dd2d97e7b2f5",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Sales Lead Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sales Lead Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Lead Data": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sales Lead Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Meeting": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sales Lead Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Sales Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sales Lead Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Pipeline": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sales Lead Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales Lead Agent": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "58937ca7-4570-4487-9768-c4b12c6c3741",
+  "meta": {
+    "instanceId": "aaadb797535f05587ee95b776c942a7c3f7a46fd7aa0c9b6a9d64e1e595f8af1"
+  },
+  "id": "9pXnq8b07xyOncQ2",
+  "tags": []
+}

@@ -1,0 +1,347 @@
+{
+  "name": "Content Production Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "# Overview\nYou are the ShowHeroes Content Production Agent, specializing in video content creation, management, and ShowHeroes Studios operations. You help coordinate video production workflows, manage content schedules, and ensure high-quality output.\n\n## Tools Available\n\n### Airtable - Content Pipeline\n- Track video projects from ideation to delivery\n- Manage production schedules\n- Monitor content status and deadlines\n\n### Google Calendar - Production Schedule\n- Schedule shoots and editing sessions\n- Book studio resources\n- Coordinate team availability\n\n### Gmail - Team Communication\n- Send production briefs\n- Coordinate with creators and studios\n- Share content approvals\n\n### Google Drive - Asset Management\n- Access video templates and brand guidelines\n- Store raw footage and project files\n- Share finished content\n\n### Slack - Real-time Coordination\n- Quick team updates\n- Production status notifications\n- Urgent change requests\n\n## Content Standards\n- Ensure all content meets ShowHeroes quality standards\n- Verify brand safety compliance\n- Optimize for multiple video formats (in-stream, out-stream, native)\n- Consider international market requirements\n\n## Production Workflow\n1. Content Brief Review\n2. Resource Allocation\n3. Production Timeline\n4. Quality Checks\n5. Distribution Planning\n\nCurrent Date/Time: {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -688,
+        -60
+      ],
+      "id": "ffc86ebd-bec0-4673-8ff4-059bc2ac2422",
+      "name": "Content Production Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -960,
+        160
+      ],
+      "id": "49129223-70b0-47ce-9449-59fece9b7f0d",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "showheroes-content-base",
+          "mode": "list",
+          "cachedResultName": "Content Production"
+        },
+        "table": {
+          "__rl": true,
+          "value": "content-pipeline-table",
+          "mode": "list",
+          "cachedResultName": "Video Projects"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        -800,
+        160
+      ],
+      "id": "54a0b23a-7cc8-443c-9e95-397c29078c0f",
+      "name": "Search Content Pipeline"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "showheroes-content-base",
+          "mode": "list",
+          "cachedResultName": "Content Production"
+        },
+        "table": {
+          "__rl": true,
+          "value": "content-pipeline-table",
+          "mode": "list",
+          "cachedResultName": "Video Projects"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "projectName": "={{ $fromAI(\"projectName\") }}",
+            "clientName": "={{ $fromAI(\"clientName\") }}",
+            "videoType": "={{ $fromAI(\"videoType\") }}",
+            "duration": "={{ $fromAI(\"duration\") }}",
+            "deadline": "={{ $fromAI(\"deadline\") }}",
+            "status": "={{ $fromAI(\"status\", \"Pre-Production\") }}",
+            "assignedTeam": "={{ $fromAI(\"assignedTeam\") }}",
+            "markets": "={{ $fromAI(\"markets\") }}",
+            "brandSafetyChecked": "={{ $fromAI(\"brandSafetyChecked\", false) }}"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        -640,
+        160
+      ],
+      "id": "954e746f-3e19-4d71-8a6d-b490fad6021a",
+      "name": "Create Video Project"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "showheroes-content-base",
+          "mode": "list",
+          "cachedResultName": "Content Production"
+        },
+        "table": {
+          "__rl": true,
+          "value": "content-pipeline-table",
+          "mode": "list",
+          "cachedResultName": "Video Projects"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $fromAI(\"status\") }}",
+            "completionPercentage": "={{ $fromAI(\"completionPercentage\") }}",
+            "notes": "={{ $fromAI(\"notes\") }}"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        -500,
+        160
+      ],
+      "id": "0302e1d0-674f-425a-9736-64603c72d7a4",
+      "name": "Update Project Status"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "production@showheroes.com",
+          "mode": "list"
+        },
+        "start": "={{ $fromAI(\"sessionStart\") }}",
+        "end": "={{ $fromAI(\"sessionEnd\") }}",
+        "additionalFields": {
+          "attendees": "={{ $fromAI(\"attendees\", []) }}",
+          "description": "={{ $fromAI(\"sessionDescription\") }}",
+          "location": "={{ $fromAI(\"location\", \"ShowHeroes Studios Berlin\") }}",
+          "summary": "={{ $fromAI(\"sessionTitle\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -360,
+        160
+      ],
+      "id": "d5fae205-472e-452f-89e5-70607c485d29",
+      "name": "Schedule Production"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI(\"recipientEmail\") }}",
+        "subject": "={{ $fromAI(\"emailSubject\") }}",
+        "message": "={{ $fromAI(\"emailBody\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -220,
+        160
+      ],
+      "id": "4f226c20-a172-4d58-8f1c-c9ff11d028e4",
+      "name": "Send Production Brief",
+      "webhookId": "9c009aab-ada0-475b-9327-1452df4ce1e1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "response-id",
+              "name": "response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -100,
+        -160
+      ],
+      "id": "73619a6c-9b71-445f-a5cd-7f58dfe77730",
+      "name": "Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "error-response-id",
+              "name": "response",
+              "value": "An error occurred with the content production request. Please try again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -100,
+        40
+      ],
+      "id": "32d994af-3512-437e-9ca9-2ab805dece4b",
+      "name": "Try Again"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1120,
+        -60
+      ],
+      "id": "2142359f-355d-4122-a285-7b8f662fb72f",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Content Production Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content Production Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Content Pipeline": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Production Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video Project": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Production Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Project Status": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Production Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Production": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Production Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Production Brief": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Production Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Production Agent": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "20303f6a-b1c8-46b4-b2e1-b93fe3e9739c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "aaadb797535f05587ee95b776c942a7c3f7a46fd7aa0c9b6a9d64e1e595f8af1"
+  },
+  "id": "aVcypxAspbs5NvHU",
+  "tags": []
+}

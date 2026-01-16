@@ -1,0 +1,310 @@
+Perfeito.
+Agora vou entregar o **GUIA COMPLETO — ABSOLUTAMENTE DO ZERO**, como se você estivesse configurando um DGX Spark recém-instalado, sem nada pronto.
+
+Este guia será **didático**, **organizado**, **sem pular etapas**, **sem atalhos**, e explicando **tudo**.
+
+---
+
+# 🟩 **GUIA DEFINITIVO — Instalar e Rodar HuMo AI no DGX Spark (GPU GB10)**
+
+### (Do zero absoluto → até gerar o primeiro vídeo)
+
+---
+
+# 📘 **1. Entender a arquitetura do seu DGX Spark**
+
+Seu DGX Spark possui:
+
+* GPU **NVIDIA GB10** (arquitetura Blackwell)
+* Driver: **580.95.05**
+* CUDA: **13.0**
+* Sistema Linux (Ubuntu Server / Desktop)
+
+Isso importa porque:
+
+* Imagens Docker antigas (CUDA 12.x) **não reconhecem GB10**
+* Você precisa usar imagens **CUDA 13+**
+* PyTorch deve estar compilado para GPU Blackwell
+* Modelos grandes (como HuMo AI) precisam de grande VRAM → seu hardware aguenta
+
+➡️ **Seu DGX está perfeitamente preparado.**
+
+---
+
+# 📘 **2. Confirmar drivers e CUDA (no host, fora do Docker)**
+
+Rode estas linhas:
+
+```bash
+nvidia-smi
+```
+
+Você tem que ver:
+
+* GPU: **NVIDIA GB10**
+* Driver: **580.xx**
+* CUDA Version: **13.0**
+
+Se isso aparecer → perfeito.
+
+Se der erro → driver está quebrado → precisa reinstalar (posso ensinar, mas no seu caso está OK).
+
+---
+
+# 📘 **3. Verificar se Docker está instalado**
+
+Rode:
+
+```bash
+docker --version
+```
+
+Se der algo como:
+
+```
+Docker version 24.x.x
+```
+
+→ ok
+Se der erro, instale:
+
+```bash
+sudo apt update
+sudo apt install docker.io -y
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+```
+
+📌 **IMPORTANTE:**
+Depois de adicionar o usuário ao grupo docker, rode:
+
+```bash
+newgrp docker
+```
+
+---
+
+# 📘 **4. Instalar NVIDIA Container Toolkit**
+
+Para que o Docker use sua GPU, você precisa disso:
+
+```bash
+sudo apt install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+```
+
+Teste:
+
+```bash
+docker run --rm --gpus all nvidia/cuda:12.3.0-base-ubuntu22.04 nvidia-smi
+```
+
+Se mostrar sua GPU → **tudo certo**.
+
+---
+
+# 📘 **5. Criar diretório do projeto**
+
+Faça no host:
+
+```bash
+mkdir -p ~/projetos/HuMo
+cd ~/projetos/HuMo
+```
+
+---
+
+# 📘 **6. Criar Dockerfile (compatível com GPU GB10)**
+
+Crie o arquivo:
+
+```bash
+nano Dockerfile
+```
+
+Cole:
+
+```Dockerfile
+FROM nvcr.io/nvidia/pytorch:25.01-py3
+
+RUN apt-get update && apt-get install -y \
+    git \
+    git-lfs \
+    ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install \
+    accelerate \
+    diffusers \
+    transformers==4.40 \
+    safetensors \
+    einops \
+    soundfile \
+    opencv-python \
+    imageio[ffmpeg] \
+    huggingface_hub \
+    gradio
+
+WORKDIR /workspace
+RUN git clone https://github.com/Phantom-video/HuMo.git
+
+WORKDIR /workspace/HuMo
+RUN git lfs install
+```
+
+Salvar: **CTRL+O, ENTER**
+Saída: **CTRL+X**
+
+Explicação:
+
+* Imagem PyTorch 25.01 → **suporta Blackwell / CUDA 13**
+* Inclui FFmpeg → evitar erros ao gerar vídeos
+* Git LFS → necessário para baixar modelos do HuggingFace
+* Instala dependências do HuMo
+* Clona o repositório oficial
+
+---
+
+# 📘 **7. Construir a imagem Docker**
+
+No host:
+
+```bash
+docker build -t humoai .
+```
+
+Isso baixa tudo (pode demorar).
+
+---
+
+# 📘 **8. Criar container com GPU habilitada**
+
+Rodar:
+
+```bash
+docker run --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
+   -it --name humo_container \
+   -v $(pwd)/data:/workspace/HuMo/data \
+   humoai bash
+```
+
+Se entrar no container → ótimo.
+
+Agora teste a GPU dentro dele:
+
+```bash
+nvidia-smi
+```
+
+Se aparecer a GB10 → **funcionando**.
+
+O WARNING pode aparecer, mas se NÃO aparecer erro → está válido.
+
+---
+
+# 📘 **9. Logar no HuggingFace (dentro do container)**
+
+```bash
+huggingface-cli login
+```
+
+Insira o token.
+
+→ Você está autenticado.
+
+---
+
+# 📘 **10. BAIXAR O MODELO HU MO (forma correta e segura)**
+
+### Porque “git clone” parece travar?
+
+Porque:
+
+* Git baixa só os 25 KB do repositório
+* **Git LFS** tenta baixar 8+ GB de arquivos grandes
+* E **não mostra progresso** dependendo da versão
+
+Por isso parece travar no “done”.
+
+### A solução correta é:
+
+**NÃO USAR git clone.**
+Use o método oficial recomendado pela HuggingFace:
+
+Dentro do container:
+
+```bash
+cd /workspace/HuMo
+rm -rf checkpoints
+mkdir checkpoints
+huggingface-cli download bytedance-research/HuMo \
+    --local-dir checkpoints \
+    --local-dir-use-symlinks False
+```
+
+Isso baixa com barra de progresso e não trava.
+
+---
+
+# 📘 **11. Confirmar arquivos baixados**
+
+```bash
+ls -lh checkpoints
+```
+
+Deve ter arquivos `.safetensors` grandes (1–4 GB cada).
+
+---
+
+# 📘 **12. Rodar o PRIMEIRO teste**
+
+```bash
+python demo/txt2video.py \
+    --prompt "uma pessoa sorrindo e acenando" \
+    --output_path output.mp4
+```
+
+Se gerar sem erro → **parabéns**, o HuMo está rodando no seu DGX.
+
+---
+
+# 📘 **13. Conferir o vídeo**
+
+No host:
+
+```bash
+ls -lh ~/projetos/HuMo/data
+```
+
+Ou copie para sua máquina:
+
+```bash
+scp DGX:/home/.../output.mp4 .
+```
+
+---
+
+# 🟩 **14. O QUE VOCÊ TEM AGORA**
+
+Você tem:
+
+* Docker funcionando
+* Container GPU-aware
+* Imagem PyTorch Blackwell
+* HuMo AI instalado
+* Modelos baixados
+* Geração de vídeo funcionando
+
+---
+
+# 📘 **15. Se quiser, posso gerar um PDF ou Markdown com tudo isso formatado.**
+
+**Pergunta:**
+🟦 Quer o documento final em:
+
+1. **Markdown (.md)**
+2. **PDF**
+3. **Ambos**
+
+Só responder com 1, 2 ou 3.

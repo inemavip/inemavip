@@ -1,0 +1,78 @@
+{
+  "mcpServers": {
+    "actors-mcp-server": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "code_crafter/apollo-io-scraper",
+        "streamers/youtube-comments-scraper",
+        "compass/crawler-google-places",
+        "streamers/youtube-scraper",
+        "clockworks/tiktok-scraper",
+        "apify/instagram-scraper",
+        "apify/web-scraper",
+        "topaz_sharingan/Youtube-Transcript-Scraper-1",
+        "apidojo/tweet-scraper",
+        "harvestapi/linkedin-profile-search",
+        "--enable-adding-actors"
+      ],
+      "env": {
+        "APIFY_TOKEN": "apify_api_ThN5JxVR4ZvxO4546Jn4e1778Onkg"
+      }
+    },
+    "n8n": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "supergateway",
+        "--sse",
+        "https://agente.inema.online/mcp/38c5445be5a9-25fa75b41da/sse"
+      ]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\Users\\neima\\Documents",
+        "C:\\Users\\neima\\Downloads"
+      ]
+    },
+    "n8n-workflows-docs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote@latest",
+        "https://gitmcp.io/Zie619/n8n-workflows"
+      ]
+    },
+    "context7-docs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote@latest",
+        "https://gitmcp.io/upstash/context7"
+      ]
+    },
+    "n8n-mcp-docs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote@latest",
+        "https://gitmcp.io/czlonkowski/n8n-mcp"
+      ]
+    },
+    "n8n-mcp": {
+      "command": "npx",
+      "args": ["-y", "n8n-mcp"],
+      "env": {
+        "MCP_MODE": "stdio",
+        "LOG_LEVEL": "error",
+        "DISABLE_CONSOLE_OUTPUT": "true",
+        "N8N_API_URL": "https://agente.inema.online",
+        "N8N_API_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJz66dWIiOiJlNzgxZDk5OS68889RlYTMtYWRmOC0zMWE3YTYyNzk4Y2YiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwiaWF0IjoxNzU0MDI2MDA2fQ.XmBnClMfiq6MHT__3WHFAYtwLXZqvAJ6P5ttxR5N5PrM"             }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+# Imagem compatível com GPUs Blackwell (GB10)
+FROM nvcr.io/nvidia/pytorch:25.01-py3
+
+RUN apt-get update && apt-get install -y \
+    git \
+    git-lfs \
+    ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install \
+    accelerate \
+    diffusers \
+    transformers==4.40 \
+    safetensors \
+    einops \
+    soundfile \
+    opencv-python \
+    imageio[ffmpeg] \
+    huggingface_hub
+
+WORKDIR /workspace
+RUN git clone https://github.com/Phantom-video/HuMo.git
+
+WORKDIR /workspace/HuMo
+RUN git lfs install
+

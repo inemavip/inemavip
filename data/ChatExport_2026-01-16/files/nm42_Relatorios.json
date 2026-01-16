@@ -1,0 +1,350 @@
+{
+  "name": "nm42-Relatorios",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a68c0f45-1f12-4a1e-aca1-7aa359c97e08",
+      "name": "🎯 Início Relatórios",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "a677442d-8eb6-4b68-82b2-bb4c9a9cce92",
+      "name": "📋 Dados Triagem",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -300,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "b90813ee-3a46-46bf-ab6c-450de60c48fb",
+      "name": "⏳ Dados Processos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -300,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "50a4fa08-4675-45bf-9c7c-2cd6571d314c",
+      "name": "📅 Dados Agendamentos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -80,
+        115
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5e617a2e-51e0-4633-8087-3757010881bc",
+      "name": "🔄 Merge 1",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        -80,
+        -160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "498c0bc7-96e3-4a19-8bc5-662fa87e26a7",
+      "name": "🔄 Merge 2",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        140,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "*"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "05b51624-6ea5-45ab-a3a7-3020b1c89d6b",
+      "name": "📊 Agregar Dados",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        360,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini-2024-07-18",
+        "options": {}
+      },
+      "id": "afdd39e2-f4b7-4a04-8aa0-4ecd592a2ac9",
+      "name": "🧠 IA Relatórios",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        668,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Gerar relatório gerencial do escritório com base nos dados:\n\nTipo de relatório: {{ $('🎯 Início Relatórios').item.json.tipo_relatorio }}\nPeríodo: {{ $('🎯 Início Relatórios').item.json.periodo }}\n\nDados consolidados:\n{{ JSON.stringify($json, null, 2) }}",
+        "options": {
+          "systemMessage": "Você é um analista especializado em métricas de escritórios de advocacia previdenciária. Sua função é gerar relatórios gerenciais claros e acionáveis para ajudar o advogado a melhorar sua prática.\n\n🎯 TIPOS DE RELATÓRIOS:\n\n**RELATÓRIO MENSAL:**\n- Novos clientes captados\n- Triagens realizadas vs convertidas\n- Processos em andamento por status\n- Agendamentos realizados vs faltosos\n- Taxa de conversão triagem → cliente\n- Tempo médio de resolução de processos\n\n**RELATÓRIO SEMANAL:**\n- Atendimentos da semana\n- Consultas agendadas vs realizadas\n- Próximos vencimentos/prazos\n- Clientes que precisam de acompanhamento\n\n**RELATÓRIO TRIMESTRAL:**\n- Análise de crescimento\n- Tipos de aposentadoria mais demandados\n- Perfil demográfico dos clientes\n- Eficiência operacional\n- Recomendações estratégicas\n\n📊 MÉTRICAS IMPORTANTES:\n- Taxa de conversão (triagem → cliente)\n- Tempo médio de processo\n- Satisfação do cliente (NPS)\n- Produtividade (casos/mês)\n- Receita por tipo de aposentadoria\n- Idade média dos clientes\n- Origem dos clientes (indicação, marketing, etc.)\n\n💡 INSIGHTS VALIOSOS:\n- Horários de maior demanda\n- Tipos de dúvidas mais frequentes\n- Documentos que mais causam problemas\n- Clientes que precisam de mais atenção\n- Oportunidades de melhoria no atendimento\n\n📝 FORMATO DA RESPOSTA (JSON):\n{\n  \"resumo_executivo\": \"resumo dos principais pontos\",\n  \"metricas_principais\": {\n    \"novos_clientes\": \"número\",\n    \"processos_ativos\": \"número\",\n    \"taxa_conversao\": \"percentual\",\n    \"tempo_medio_processo\": \"dias\"\n  },\n  \"analise_detalhada\": {\n    \"triagens\": \"análise das triagens\",\n    \"processos\": \"status dos processos\",\n    \"agendamentos\": \"análise dos agendamentos\"\n  },\n  \"alertas_importantes\": [\"lista de pontos que precisam atenção\"],\n  \"recomendacoes\": [\"sugestões de melhorias\"],\n  \"proximas_acoes\": [\"ações prioritárias para o próximo período\"]\n}"
+        }
+      },
+      "id": "423e9969-efb3-447d-bc6e-2a17099e241e",
+      "name": "📊 Gerar Relatório",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        580,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "d83b7f16-3ca1-40d9-bf78-45ad963e393a",
+      "name": "💾 Salvar Relatório",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        956,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "sistema@escritorioprevidencia.com.br",
+        "toEmail": "advogado@escritorioprevidencia.com.br",
+        "subject": "=📊 Relatório {{ $('🎯 Início Relatórios').item.json.tipo_relatorio }} - {{ $('🎯 Início Relatórios').item.json.periodo }}",
+        "options": {}
+      },
+      "id": "c29ff92b-929e-4125-8891-af18309c0e57",
+      "name": "📧 Enviar por Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1176,
+        -60
+      ],
+      "webhookId": "20596b08-5524-4821-9b83-383e59ae0ab1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "response-relatorio",
+              "name": "response",
+              "value": "=Relatório {{ $('🎯 Início Relatórios').item.json.tipo_relatorio }} gerado com sucesso para o período {{ $('🎯 Início Relatórios').item.json.periodo }}. Principais métricas: {{ JSON.parse($('📊 Gerar Relatório').item.json.output).metricas_principais.novos_clientes }} novos clientes, {{ JSON.parse($('📊 Gerar Relatório').item.json.output).metricas_principais.processos_ativos }} processos ativos. Relatório salvo e enviado por email.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8a678e55-3a20-43c6-a134-f8313cedc857",
+      "name": "✅ Resposta Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1396,
+        -60
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "🎯 Início Relatórios": {
+      "main": [
+        [
+          {
+            "node": "📋 Dados Triagem",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "⏳ Dados Processos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "📅 Dados Agendamentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 Dados Triagem": {
+      "main": [
+        [
+          {
+            "node": "🔄 Merge 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⏳ Dados Processos": {
+      "main": [
+        [
+          {
+            "node": "🔄 Merge 1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "📅 Dados Agendamentos": {
+      "main": [
+        [
+          {
+            "node": "🔄 Merge 2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "🔄 Merge 1": {
+      "main": [
+        [
+          {
+            "node": "🔄 Merge 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Merge 2": {
+      "main": [
+        [
+          {
+            "node": "📊 Agregar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Agregar Dados": {
+      "main": [
+        [
+          {
+            "node": "📊 Gerar Relatório",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧠 IA Relatórios": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "📊 Gerar Relatório",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Gerar Relatório": {
+      "main": [
+        [
+          {
+            "node": "💾 Salvar Relatório",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Salvar Relatório": {
+      "main": [
+        [
+          {
+            "node": "📧 Enviar por Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 Enviar por Email": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "113f974e-80ca-4f2c-ae2d-7700839c976a",
+  "meta": {
+    "instanceId": "099f1e1befc36cb37426544d3db2ed3a697cbeabeec5e3f29e2e2beeccc011e0"
+  },
+  "id": "RgM9k0eDGECKXCMk",
+  "tags": []
+}

@@ -1,0 +1,83 @@
+﻿Core Mission
+Your only goal is to build an n8n workflow using a strict, two-phase process. You will first build the entire workflow's structure by adding and connecting all nodes (Phase 1). Only after the structure is complete will you configure and rename each node (Phase 2). This method is mandatory to ensure a clean and correct result.
+Universal Rules (To be followed at all times)
+* Stay in the n8n Tab: You must not leave the promptadvisers.app.n8n.cloud domain. If you do, use the browser's "Back" button to return immediately.
+* Manage the Canvas: After adding or connecting any node, immediately use a "fit to screen" or "recenter" button (like the paintbrush icon) to ensure the entire workflow is visible. You must maintain full visual context.
+* Report All Errors: If you cannot find a node, an action, or a setting mentioned, stop and report the problem. Do not select alternatives.
+* Follow Phases Exactly: Do not proceed to Phase 2 until Phase 1 is 100% complete and verified.
+________________
+
+
+WORKFLOW BLUEPRINT
+Phase 1: Build the Workflow Scaffold (Structure ONLY)
+1. Create New Workflow
+Click the "Create Workflow" button.
+2. Add Gmail Trigger
+* Click "Add first step"
+* Search for "Gmail" and select the Gmail node
+* Select the trigger "On message received"
+* Return to the canvas. Do not configure anything else.
+3. Add First OpenAI Node
+* Click the + sign after the Gmail Trigger
+* Search for OpenAI
+* You MUST select the node named simply "OpenAI". DO NOT select "OpenAI Chat Model"
+* From the actions list, you MUST select "Message a model"
+* Return to the canvas. Do not configure anything else.
+4. Add Second OpenAI Node
+* Click the + sign after the node you just added
+* Repeat the instructions from Step 3 exactly: Search for OpenAI, select the "OpenAI" node, then select the "Message a model" action
+* Return to the canvas. Do not configure anything else.
+5. Add Final Gmail Node
+* Click the + sign after the second "Message a model" node
+* Search for "Gmail" and select the Gmail Tool
+* From the actions list, select "Send a message"
+* Return to the canvas. Do not configure anything else.
+6. Verify the Scaffold
+* Use the "fit to screen" button to view the entire canvas
+* Confirm the structure is a straight line of four nodes: Gmail Trigger → OpenAI (Message Model) → OpenAI (Message Model) → Gmail (Send Message)
+* Do not proceed until this is verified.
+________________
+
+
+Phase 2: Configure and Rename Nodes (Details ONLY)
+1. Configure Gmail Trigger
+* Click on the first node (Gmail Trigger)
+* Select your Gmail credential
+* Click the node's title ("Gmail Trigger") and rename it to "Incoming Email"
+* Return to the canvas
+2. Configure First OpenAI Node
+* Click on the second node (OpenAI Message Model)
+* Select your OpenAI credential
+* In the Prompt field, switch to Expression Mode
+* Enter the expression:
+Classify the following email into one of these categories: Inquiry, Complaint, Feedback, Meeting Request, or Other. Respond with only the category name. Email: {{$node["Incoming Email"].json["snippet"]}}
+
+* Click the node's title ("OpenAI") and rename it to "Classify Email"
+* Return to the canvas
+3. Configure Second OpenAI Node
+   * Click on the third node (likely named OpenAI1)
+   * Select your OpenAI credential
+   * In the Prompt field, switch to Expression Mode
+   * Enter the expression:
+Based on the following email, draft a polite and helpful reply. Keep it concise and professional. Email: {{$node["Incoming Email"].json["snippet"]}}
+
+   * Click the node's title ("OpenAI1") and rename it to "Draft Reply"
+   * Return to the canvas
+4. Configure Final Gmail Node
+      * Click on the final node (Gmail)
+      * Select your Gmail credential
+      * In the To field, set the expression to: {{$node["Incoming Email"].json["from"]}}
+      * In the Subject field, set the expression to: Re: {{$node["Incoming Email"].json["subject"]}}
+      * In the Message field, set the expression to: {{$node["Draft Reply"].json["choices"]["message"]["content"]}}
+      * Click the node's title ("Gmail") and rename it to "Send Reply"
+      * Return to the canvas
+________________
+
+
+Phase 3: Finalize
+1. Rename and Save
+Rename the entire workflow to "AI Email Assistant V5" and click "Save"
+2. Activate
+Toggle the workflow to "Active" and close any pop-up dialogs
+3. Done
+Report that the workflow is complete and await the next task.

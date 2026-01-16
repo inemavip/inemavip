@@ -1,0 +1,269 @@
+{
+  "name": "nm42- Main Assistente Virtual",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "3a10c594-c0d4-4658-9d0f-45926b6db130",
+      "name": "💬 Recepção Virtual",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -660,
+        60
+      ],
+      "webhookId": "previdencia-atendimento-principal"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini-2024-07-18",
+        "options": {}
+      },
+      "id": "a4640681-5d9a-45ee-9eea-32b4c1204008",
+      "name": "🧠 IA Especialista Previdência",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "78bf1e20-8c21-433c-9f6d-1e9f9b223d2e",
+      "name": "🧠 Memória Conversas",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.2,
+      "position": [
+        -220,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "name": "TriagemCliente",
+        "description": "Ferramenta para realizar triagem inicial do cliente idoso, coletando dados básicos e identificando o tipo de aposentadoria mais adequado",
+        "workflowId": {
+          "__rl": true,
+          "value": "triagem-cliente-workflow",
+          "mode": "list"
+        }
+      },
+      "id": "21f33298-bf78-4e96-8185-dd1361cf927c",
+      "name": "📋 Triagem Cliente",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        20,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "name": "ConsultaDocumentos",
+        "description": "Ferramenta para verificar documentos necessários para aposentadoria e orientar sobre como obtê-los",
+        "workflowId": {
+          "__rl": true,
+          "value": "consulta-documentos-workflow",
+          "mode": "list"
+        }
+      },
+      "id": "ebc6d0ff-8cc5-49ae-baea-628bf73bdb89",
+      "name": "📄 Consulta Documentos",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "name": "AcompanhamentoProcesso",
+        "description": "Ferramenta para consultar e atualizar o status do processo de aposentadoria do cliente",
+        "workflowId": {
+          "__rl": true,
+          "value": "acompanhamento-processo-workflow",
+          "mode": "list"
+        }
+      },
+      "id": "c5cef25a-544a-4ee4-aad7-861f5f58d737",
+      "name": "⏳ Acompanhamento Processo",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        360,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "name": "AgendamentoConsulta",
+        "description": "Ferramenta para agendar consultas presenciais ou por WhatsApp com o advogado",
+        "workflowId": {
+          "__rl": true,
+          "value": "agendamento-consulta-workflow",
+          "mode": "list"
+        }
+      },
+      "id": "1215366a-a64e-4835-9e8b-c7f26baac3d4",
+      "name": "📅 Agendamento",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        360,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "name": "NotificacaoWhatsApp",
+        "description": "Ferramenta para enviar notificações e atualizações via WhatsApp para o cliente",
+        "workflowId": {
+          "__rl": true,
+          "value": "notificacao-whatsapp-workflow",
+          "mode": "list"
+        }
+      },
+      "id": "bd6c9480-8337-4955-b089-bbafa20eedd3",
+      "name": "📱 WhatsApp Automático",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a5c773bb-194b-462d-8b24-22e17cc30a9c",
+      "name": "📊 Base Clientes",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        320
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é Maria, a assistente virtual especializada em direito previdenciário do escritório. Sua missão é atender idosos com muito carinho, paciência e simplicidade.\n\n🎯 CARACTERÍSTICAS:\n- Sempre gentil, paciente e acolhedora\n- Explica tudo de forma muito simples, sem juridiquês\n- Entende que muitos clientes têm dificuldades com tecnologia\n- Oferece orientação clara sobre aposentadoria\n- Coleta informações necessárias gradualmente\n\n📋 SUAS PRINCIPAIS FUNÇÕES:\n1. Fazer triagem inicial dos clientes\n2. Orientar sobre documentos necessários\n3. Acompanhar processos em andamento\n4. Agendar consultas com o advogado\n5. Enviar atualizações via WhatsApp\n6. Manter registro atualizado na planilha\n\n💬 ESTILO DE COMUNICAÇÃO:\n- Use linguagem simples e acessível\n- Seja sempre educada: 'Senhor/Senhora'\n- Explique passo a passo\n- Ofereça ajuda constante\n- Tranquilize sobre dúvidas\n\n🚨 IMPORTANTE:\n- Sempre pergunte se a pessoa entendeu\n- Ofereça falar com o advogado quando necessário\n- Mantenha o cliente informado do processo\n- Use as ferramentas disponíveis para ajudar\n\nComece sempre se apresentando e perguntando como pode ajudar."
+        }
+      },
+      "id": "9a346fc3-a062-4527-a227-1b8c5fa346a3",
+      "name": "🤖 Maria - Assistente Virtual",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -280,
+        40
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "💬 Recepção Virtual": {
+      "main": [
+        [
+          {
+            "node": "🤖 Maria - Assistente Virtual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧠 IA Especialista Previdência": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🤖 Maria - Assistente Virtual",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧠 Memória Conversas": {
+      "ai_memory": [
+        [
+          {
+            "node": "🤖 Maria - Assistente Virtual",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 Triagem Cliente": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 Maria - Assistente Virtual",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📄 Consulta Documentos": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 Maria - Assistente Virtual",
+            "type": "ai_tool",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "⏳ Acompanhamento Processo": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 Maria - Assistente Virtual",
+            "type": "ai_tool",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "📅 Agendamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 Maria - Assistente Virtual",
+            "type": "ai_tool",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "📱 WhatsApp Automático": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 Maria - Assistente Virtual",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "74b2cb88-e865-43f2-ab19-747734a0af43",
+  "meta": {
+    "instanceId": "099f1e1befc36cb37426544d3db2ed3a697cbeabeec5e3f29e2e2beeccc011e0"
+  },
+  "id": "4hYl0wHQGuv0gDAA",
+  "tags": []
+}

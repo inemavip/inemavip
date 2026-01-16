@@ -1,0 +1,32 @@
+FROM nvcr.io/nvidia/pytorch:24.09-py3
+
+# Atualiza pacotes
+RUN apt-get update && apt-get install -y \
+    git \
+    git-lfs \
+    ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instala dependências extras
+RUN pip install \
+    accelerate \
+    diffusers \
+    transformers==4.40 \
+    safetensors \
+    einops \
+    soundfile \
+    opencv-python \
+    imageio[ffmpeg] \
+    huggingface_hub \
+    gradio
+
+# Diretório de trabalho
+WORKDIR /workspace
+
+# Clona o HuMo AI
+RUN git clone https://github.com/Phantom-video/HuMo.git
+
+WORKDIR /workspace/HuMo
+
+# Inicializa Git LFS
+RUN git lfs install

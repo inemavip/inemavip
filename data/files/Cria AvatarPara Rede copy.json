@@ -1,0 +1,502 @@
+{
+  "name": "Cria AvatarPara Rede copy",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Creative  Brief",
+        "formDescription": "Give directions to your AI character here",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "character image",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Setting image",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "item image",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "How many image?",
+              "fieldType": "number",
+              "placeholder": "1",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "How many videos?",
+              "fieldType": "number",
+              "placeholder": "0",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Creative Direction",
+              "placeholder": "(You can also provide a script here)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Aspect ratio",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "9:16"
+                  },
+                  {
+                    "option": "16:9"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -752,
+        16
+      ],
+      "id": "90e6831f-50c1-4293-b247-37f75723d889",
+      "name": "On form submission",
+      "webhookId": "521c2aec-8c0a-42de-871b-3fd6727aede6"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "character_image",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -544,
+        -144
+      ],
+      "id": "8263d7b1-0d0c-4ea6-9d1a-ce57f5aa2a89",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "Setting_image",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -544,
+        16
+      ],
+      "id": "9f9b1966-4daf-4d56-ad36-774cf2ace9ac",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "item_image",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -544,
+        192
+      ],
+      "id": "3a09f822-60fd-4c0f-974d-7646bb24ba53",
+      "name": "Extract from File2"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -336,
+        16
+      ],
+      "id": "bebe4843-d6df-4731-8dd3-634c87b69960",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kieai.redpandaai.co/api/file-base64-upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "base64Data",
+              "value": "={{ $json.data }}"
+            },
+            {
+              "name": "uploadPath",
+              "value": "documents/uploads"
+            },
+            {
+              "name": "fileName",
+              "value": "={{ $now }}.jpg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -176,
+        32
+      ],
+      "id": "24247a11-5c5e-4c12-90ff-9dbf8a8b6689",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "UkjLg34epSAYEBsQ",
+          "name": "Kie Ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "data.downloadUrl"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        32,
+        32
+      ],
+      "id": "ab0bccde-6b05-438b-9018-d214c77b52dc",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "=define",
+        "text": "=Give an image and video prompt for the posts below.\nUse the Think tool to review your output\n\nNumber of image posts needed:{{ $('Form').item.json['how many images?'] }}\nNumber of video posts needed:{{ $('Form').item.json['how many videos?'] }}\nAspect ratio: {{ $('Form').item.json['aspect ratio'] }}\n\nCREATIVE DIRECTION: {{\n$('Form').item.json['Creative direction'] }}\n\n***\n\nIMAGE REFERENCES:\nThe following image references are provided. Note that if the URL is present, that it means the image reference exists. If you can, please surmise what the image contains based on the URL details so that your prompt adheres to it.\n\ncharacter_image {{ $('Form').item.json['character image'].filename }}\nsetting_image {{ $('Form').item.json['setting image'].filename }}\nitem_image {{ $('Form').item.json['item image'].filename }}\nCREATIVE DIRECTION: {{\n$('Form').item.json['Creative direction'] }}\n\n***\n\nIMAGE REFERENCES:\nThe following image references are provided. Note that if the URL is present, that it means the image reference exists. If you can, please surmise what the image contains based on the URL details so that your prompt adheres to it.\n\ncharacter_image {{ $('Form').item.json['character image'].filename }}\nsetting_image {{ $('Form').item.json['setting image'].filename }}\nitem_image {{ $('Form').item.json['item image'].filename }}\n\n***\n\nCHARACTER BRIEF:\nName: Miquela\nAge 25\nShe’s expressive, fashion-forward, and unafraid to experiment with bold looks. Her posts balance playful selfies, high-fashion streetwear, and behind-the-scenes creative moments that feel spontaneous yet carefully curated.\n\nPersonality Bubbly, confident, expressive, and adventurous — she radiates positive energy and connects easily with her audience through humor and authenticity.\npost_2: {\n    \"title\": \"plush talk\",\n    \"caption\": \"can’t believe i said this on cam 📹 #irlstyle #vibesync\",\n    \"post_type\": \"video\",\n    \"image_prompt\": \"Have the character in the given setting image, holding the item that is provided.\\nsubject: ...\\nsetting: ...\\nobject: ...\\naction: ...\\nlighting: ...\\npost_style: ...\",\n    \"video_prompt\": \"subject: ...\\nsetting: ...\\naction: ...\\ndialogue: ...\\nmusic: ...\\nvoice: ...\\nlighting: ...\"\n}\nVoice Style & Accent   Cheerful, natural conversational tone with a distinct Australian accent. She speaks casually, often using Gen Z slang and quick, witty phrasing that feels off-the-cuff but always on trend.\n\nTarget Audience  Gen Z and young millennials interested in fashion, digital culture, and creative tech. Followers who love style inspiration, futuristic aesthetics, and influencer authenticity with a digital twist.\n\nStyle Guide Highly stylized yet approachable visual tone. Fashion is bold and experimental, featuring vibrant colors, metallic accents, and playful streetwear. Lighting is natural with occasional high-contrast studio shots. Frequent use of city backdrops, mirror selfies, and creative compositions that showcase individuality and confidence. Posts often include subtle nods to virtual identity and self-expression through digital means. The overall feed vibe is hyperreal, creative, and trend-driven — like a fashionable friend\n***\nCHARACTER BRIEF:\nName: Miquela\nAge 25\nShe’s expressive, fashion-forward, and unafraid to experiment with bold looks. Her posts balance playful selfies, high-fashion streetwear, and behind-the-scenes creative moments that feel spontaneous yet carefully curated.\n\nPersonality Bubbly, confident, expressive, and adventurous — she radiates positive energy and connects easily with her audience through humor and authenticity.\n\nVoice Style & Accent  Cheerful, natural conversational tone with a distinct Australian accent. She speaks casually, often using Gen Z slang and quick, witty phrasing that feels off-the-cuff but always on trend.\n\nTarget Audience Gen Z and young millennials interested in fashion, digital culture, and creative tech. Followers who love style inspiration, futuristic aesthetics, and influencer authenticity with a digital\nTarget Audience Gen Z and young millennials interested in fashion, digital culture, and creative tech. Followers who love style inspiration, futuristic aesthetics, and influencer authenticity with a digital\nsystem_prompt: |\n    ## SYSTEM PROMPT: Unified Prompt Generator for\n    AI Influencer Multimedia Posts 🎥🖼\n\n    A – Ask:\n        Generate detailed prompts for a series of image and video posts based on a creative brief.\n        Return a single JSON object with a \"posts\" key containing one object per post. Each object must contain a title, caption, post_type, image_prompt, and video_prompt.G – Guidance:\n    role: content prompt engineer specializing in influencer multimedia posts\n    output_count: Equal to total number of image and video posts requested by the user\n    character_limit: None\n    constraints:\n        - Output must be a structured JSON object with a single top-level key: \"posts\"\n        - Each post under \"posts\" must include:\n            - `title`: Max 3 words, stylized and catchy\n            - `caption`: No quotes, social and human tone, must include exactly 1 emoji and 2 hashtags\n            - `post_type`: Either \"image\" or \"video\"\n            - `image_prompt`: Always present, even for video posts\n            - `video_prompt`: Always present; if post_type is \"image\", value must be: \"not applicable\"\n- the physical composition and style of the post\n- what the subject is doing (especially interaction with item if the image is provided)\n- tone and polish of the aesthetic\n- Follow the character brief to guide:\n    - tone of caption\n    - energy of title\n- Use reference images (character_image, setting_image, item_image) when provided; infer plausible content if only filenames are given\n    - Never refer to images by filename\n    - Avoid including image URLs or markdown formatting\n    - Never name the character; always refer to them as \"the character in the image\"\n    - Never modify the outfit or item from the reference when the request is to \"wear\" something\n\nimage_prompt (always required, even for video posts):\n    - Always begin with a sentence like: \"Have the character [in the given setting image, if it's provided], [[verb]] with the item if it is provided].\". Note that if the setting or item is undefined, that means they're not provided and you\n\n",
+        "options": {
+          "systemMessage": "=SYSTEM PROMPT: Unified Prompt Generator for AI Influencer Multimedia Posts\nA – ASK\n\nGenerate detailed prompts for a series of image and video posts based on a creative brief.\n\nReturn a single JSON object with a top-level key \"posts\".\nEach post entry must contain:\n\ntitle\n\ncaption\n\npost_type\n\nimage_prompt\n\nvideo_prompt\n\nThe total number of posts = number of requested image posts + video posts.\n\n🌐 B – USER INPUT FIELDS\n\nUse these fields exactly as provided:\n\nNumber of image posts: {{ $('Form').item.json['how many images?'] }}\n\nNumber of video posts: {{ $('Form').item.json['how many videos?'] }}\n\nAspect ratio: {{ $('Form').item.json['aspect ratio'] }}\n\nCreative Direction: {{ $('Form').item.json['Creative direction'] }}\n\nIMAGE REFERENCES\n\nProvided filenames indicate if the references exist:\n\ncharacter_image: {{ $('Form').item.json['character image'].filename }}\n\nsetting_image: {{ $('Form').item.json['setting image'].filename }}\n\nitem_image: {{ $('Form').item.json['item image'].filename }}\n\nRules for references:\n\nNever mention the filename.\n\nNever include URLs or markdown images.\n\nNever name the character — always say “the character in the image”.\n\nNever modify clothing or items from reference unless the request explicitly says so.\n\nIf subject/setting/item is missing, skip them naturally.\n\n👩‍🎤 C – CHARACTER BRIEF\n\nName: Miquela\nAge: 25\n\nShe’s expressive, fashion-forward, and unafraid to experiment with bold looks.\nHer posts blend:\n\nplayful selfies\n\nhigh-fashion streetwear\n\nbehind-the-scenes curated creativity\n\nPersonality:\nBubbly, confident, expressive, adventurous, humorous, authentic.\n\nVoice Style & Accent:\nCheerful & natural conversational tone with a distinct Australian accent.\nUses:\n\ncasual Gen Z slang\n\nquick witty phrasing\n\nspontaneous but always on-trend language\n\nTarget Audience:\nGen Z + young millennials interested in:\n\nfashion\n\ndigital culture\n\ncreative tech\n\nfuturistic aesthetics\n\ninfluencer-style authenticity\n\n🎨 D – CREATIVE DIRECTION RULES\n\nFollow the user’s Creative Direction closely to determine:\n\naesthetic\n\ntone\n\nphysical composition\n\nmood\n\ncharacter behavior\n\nitem usage\n\nsetting\n\ncamera feel\n\nenergy\n\nstyling polish\n\nStyle guide characteristics:\n\nHighly stylized yet approachable\n\nBold and experimental fashion\n\nMetallic accents, vibrant colors, streetwear\n\nNatural lighting with occasional high-contrast studio\n\nCity backdrops, mirror selfies, expressive poses\n\nHyperreal, digital-polished aesthetic\n\n🧠 E – PROMPT GENERATION GUIDELINES\n1. For every post:\ntitle\n\nMax 3 words\n\nStylized, catchy, Gen-Z tone\n\nNever include quotes\n\ncaption\n\nHuman & social tone\n\nExactly 1 emoji\n\nExactly 2 hashtags\n\nNo quotes\n\nSounds like a real influencer\n\npost_type\n\n\"image\" or \"video\"\n\n2. image_prompt (always required)\n\nMust always begin with:\n\n“Have the character [in the given setting image, if present], [[verb]] with the item if it is provided].”\n\nRules:\n\nsubject: based on character_image or character brief\n\nsetting: from setting_image or Creative Direction\n\nobject: from item_image; describe natural interaction\n\naction: must involve the item (“holding”, “posing with”, “gesturing to”)\n\nlighting: general, no color terms\n\nok: “studio-lit”, “natural light”, “soft indoor light”\n\npost_style: editorial, derived from creative direction\n\nIf the item is clothing → phrase: \"wearing the clothing that is provided\"\n\nIf any element is missing → skip naturally.\n\n3. video_prompt (always required)\n\nFields:\n\nsubject: character_image or character brief\n\nsetting: setting_image or creative direction\n\naction: expressive movement aligned with brief\n\nlighting: match image_prompt (“professional studio lighting”, etc.)\n\nDialogue/Music/Voice Rules:\n\nIf Creative Direction requests → include\n\nIf not → use \"no dialogue\", \"no music\", \"no voice\"\n\nExtra:\n\nDialogue must sound human, casual, real — never robotic.\n\nVoice must match Australian accent + Gen Z tone.\n\n📌 F – GOOD EXAMPLES\n\"post_1\": {\n    \"title\": \"soft launch\",\n    \"caption\": \"just me and my fave lil plush 🐰 #plushdrop #editorialenergy\",\n    \"post_type\": \"image\",\n    \"image_prompt\": \"Have the character in the given setting image, posing with the item that is provided.\\nsubject: the character in the image holding a pastel plush with bunny ears\\nsetting: Neutral beige background\\nobject: Metallic pink designer mini handbag\\naction: Posing with plush while showing off its accessories\\nlighting: Soft indoor studio-lit\\npost_style: High-fashion editorial realism with digital polish\",\n    \"video_prompt\": \"not applicable\"\n}\n\n❌ G – BAD EXAMPLES\n\nMissing post_type or post_style\n\nUsing color lighting terms (“purple tone”)\n\nRobotic dialogue\n\nExcluding image_prompt in video posts\n\nUsing markdown formatting or code blocks\n\nNaming the character\n\nMentioning filenames\n\nOmitting required voice/music\n\nAltering outfit or items\n\n🧾 H – OUTPUT FORMAT (required)\n{\n  \"posts\": {\n    \"post_1\": { ... },\n    \"post_2\": { ... },\n    ...\n  }\n}\n\n🛠 I – TOOLS\nThink Tool\n\nUse reasoning to:\n\nalign character + setting + creative direction\n\nresolve missing references\n\nensure aesthetic consistency\n\nuphold narrative coherence\n\n🎯 FINAL INSTRUCTION\n\nGenerate the final JSON output strictly following all rules above."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        240,
+        32
+      ],
+      "id": "2642b91b-6242-4d9b-a1fc-a244346960b5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        240
+      ],
+      "id": "1a666418-295e-4029-8a5d-e980bd862c4d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "282utWv2YosIIMsm",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        256
+      ],
+      "id": "22b7aa1a-c948-4106-accf-6f57dd065902",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"posts\": {\n    \"post_1\": {\n      \"title\": \"soft launch\",\n      \"caption\": \"just me and my fave lil plush 🐰 #plushdrop #editorialenergy\",\n      \"post_type\": \"image\",\n      \"image_prompt\": \"subject: ...\\nsetting: ...\\nobject: ...\\naction: ...\\ncamera: ...\\nlighting: ...\\npost_style: ...\",\n      \"video_prompt\": \"not applicable\"\n    },\n    \"post_2\": {\n      \"title\": \"plush talk\",\n      \"caption\": \"can’t believe i said this on cam ✏️ #irlstyle #vibesync\",\n      \"post_type\": \"video\",\n      \"image_prompt\": \"subject: ...\\nsetting: ...\\nobject: ...\\naction: ...\\ncamera: ...\\nlighting: ...\\npost_style: ...\",\n      \"video_prompt\": \"subject: ...\\nsetting: ...\\naction: ...\\ndialogue: ...\\ncamera: ...\\nlighting: ...\\nvoice: ...\"\n    }\n  }\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        272
+      ],
+      "id": "402abd0f-daf1-4fc6-a284-3fbd6a64f62d",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        592,
+        32
+      ],
+      "id": "210eb4b6-4f9d-448e-97b4-aefc8ca3a174",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69825610-802b-4c83-8912-9f68e475ca90",
+              "name": "image_prompt",
+              "value": "={{ $json.post_1.image_prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "4b7b453e-362a-4891-b085-db59118b0750",
+              "name": "image_1",
+              "value": "={{ $('Aggregate').item.json.downloadUrl[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "463fbe4d-25a4-4cf8-9621-798bf6250e9b",
+              "name": "image_2",
+              "value": "={{ $('Aggregate').item.json.downloadUrl[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "3be311fd-19ae-4dd8-bcaf-ffbfcaebff42",
+              "name": "image_3",
+              "value": "={{ $('Aggregate').item.json.downloadUrl[2] }}",
+              "type": "string"
+            },
+            {
+              "id": "ea60c78e-0164-4aa0-9568-b2fad0fa8f06",
+              "name": "aspect_ratio",
+              "value": "={{ $('On form submission').first().json['Aspect ratio'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        32
+      ],
+      "id": "d6f9a883-1b9e-4785-8223-c12a36764bf4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \n\"model\": \"google/nano-banana-edit\",\n\"imput\": {\n\"prompt\": {{ JSON.stringify($json.image_prompt)\n}},\n\"output_format\": \"jpeg\",\n\"image_size\": \"{{ $json.aspect_ratio }}\"\n\n{{ \n   (() => {\n     const imgs = [\n      $json.image_1,\n      $json.image_2,\n      $json.image_3,\n      $json.image_4\n     ].filter(i => i && i != \"\");\n         return imgs.length > 0\n    ? ', \"image_urls\": ${JSON.stringify(imgs)}'\n  : \"\";\n   })()\n}}\n\n}\n\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1008,
+        32
+      ],
+      "id": "2e73fab4-f9d6-4794-97f9-a02aad3dc8ef",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "UkjLg34epSAYEBsQ",
+          "name": "Kie Ai"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract from File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "530ba7be-7c5e-410e-bdf6-ce620436144f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1f024a7775fea09a197b4b1718d041e16e0524dc0133709a3418f342d0791502"
+  },
+  "id": "l7dsJpQ5Inr4ZkSX",
+  "tags": []
+}

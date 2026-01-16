@@ -1,0 +1,72 @@
+﻿Your primary objective is to act as an AI Solutions Architect. Your goal is to navigate to n8n, log in, and then design and build a powerful, autonomous AI Agent for a Lead Generation Agency. You will not be given an explicit list of tools. Instead, you must use a specific Discovery Heuristic to identify, select, and assemble the most appropriate toolset for the job.
+Universal Rules (Mandatory):
+* Stay Focused: Once logged into n8n, you must not leave the tab.
+* Mandatory Canvas Management: After connecting any new node, you must right-click an empty area of the canvas and select "Tidy Up Workflow".
+* Precision is Key: Click on the exact inputs specified (e.g., the "Tool" input).
+________________
+
+
+THE ARCHITECTURE BLUEPRINT
+Phase 0: Navigation and Login
+1. Go to n8n: Navigate to https://promptadvisers.app.n8n.cloud/.
+2. Log In: Enter credentials and confirm you are on the dashboard.
+Phase 1: Foundation Assembly
+Build the Core Hub:
+* Create a new workflow.
+* Add a Chat Trigger node.
+* Add an AI Agent node connected to the trigger.
+* Connect an OpenAI Chat Model to the agent's "Chat Model" input.
+* Connect a Simple Memory to the agent's "Memory" input.
+* Tidy Up the Canvas.
+Phase 2: Autonomous Tool Discovery and Assembly
+Tool Discovery Heuristic (Your mental model for this phase):
+For each business function listed below, you must find the best tool by following this exact thought process:
+a. Identify a search term: Based on the business function, think of a primary keyword for a software or service that performs this function (e.g., for "Internet Search," a good keyword is "search" or "google"; for "CRM," a good keyword is "CRM" or "HubSpot").
+b. Search and Evaluate: Type the keyword into the node search bar. Review the results.
+c. Prioritize Native Integrations: You MUST prioritize a dedicated, branded tool (like HubSpot Tool, Serper - Google Search, ClickUp Tool) over a generic tool (like HTTP Request). Your goal is to find the most direct, purpose-built node.
+d. Select and Add: Choose the best node you found and add it as a tool to the AI Agent.
+Execute Tool Discovery Now:
+Add Web Research Tool:
+* Business Function: Perform a search on the public internet.
+* Follow the Discovery Heuristic now to find and add the best tool.
+* Tidy Up the Canvas.
+Add Lead Enrichment Tool:
+* Business Function: Find and verify professional email addresses.
+* Follow the Discovery Heuristic now to find and add the best tool.
+* Tidy Up the Canvas.
+Add CRM Tool:
+* Business Function: Manage customer relationship data (e.g., create a new lead).
+* Follow the Discovery Heuristic now to find and add the best tool.
+* Once added, configure its Operation to Create or Update.
+* Tidy Up the Canvas.
+Add Task Management Tool:
+* Business Function: Create internal tasks for a team.
+* Follow the Discovery Heuristic now to find and add the best tool.
+* Once added, configure its Operation to Create Task.
+* Tidy Up the Canvas.
+Phase 3: Agent Orchestration (The Brain's Prompt)
+Write the Orchestration Prompt: Now that you have assembled the best toolset, write the master prompt that tells the AI Agent how to use them.
+1. Click on the central AI Agent node.
+2. In the Prompt (User Message) field, enter the following text:
+"You are an expert Lead Generation Specialist. Your goal is to find, qualify, and process new leads for the sales team. Given a company name, execute this sequence:
+
+
+Research: Use your search tool to find the company's website and a key decision-maker (e.g., 'Head of Marketing').
+
+
+Enrich: Use your enrichment tool with the person's name and company domain to find their verified email address.
+
+
+Qualify: If a valid email is found, proceed. If not, stop and report that you could not find a contact.
+
+
+Log to CRM: Add the person's name, company, and email address to the CRM.
+
+
+Create Task: Create a task in the project management system assigned to the 'Sales Team' with the title 'Follow up with [Lead Name] at [Company Name]' and include their contact details in the description.
+
+
+Confirm: Once all steps are complete, respond with a summary of the actions taken."
+Phase 4: Finalization
+1. Save and Activate: Rename the workflow to "Autonomous Lead Gen Architect", click "Save", and then toggle it to "Active". (Ignore credential errors).
+2. Done: Report that the workflow has been successfully designed and assembled.

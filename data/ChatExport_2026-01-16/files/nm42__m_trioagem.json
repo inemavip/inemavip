@@ -1,0 +1,180 @@
+{
+  "name": "nm42 -m trioagem",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e084dd21-ef0a-4e7f-bf8c-4deb30602974",
+      "name": "🎯 Início Triagem",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini-2024-07-18",
+        "options": {}
+      },
+      "id": "9d786357-bd26-4e2e-8d30-bc9e2dce3d40",
+      "name": "🧠 IA Triagem",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Dados do cliente para triagem:\n\n{{ $json.dados_cliente }}",
+        "options": {
+          "systemMessage": "Você é um especialista em direito previdenciário responsável por fazer a triagem inicial de clientes idosos.\n\n🎯 SUA MISSÃO:\nAnalisar as informações fornecidas e determinar:\n1. Tipo de aposentadoria mais adequada\n2. Documentos necessários\n3. Próximos passos\n4. Prazo estimado\n\n📋 TIPOS DE APOSENTADORIA:\n- Por idade (65 anos homem, 62 anos mulher)\n- Por tempo de contribuição (35 anos homem, 30 anos mulher)\n- Por invalidez\n- Especial (atividades insalubres)\n- Rural\n\n🔍 AVALIE:\n- Idade atual\n- Tempo de contribuição\n- Tipo de trabalho exercido\n- Possui alguma deficiência\n- Documentos já disponíveis\n\n📝 FORMATE A RESPOSTA:\n{\n  \"tipo_aposentadoria\": \"[tipo mais adequado]\",\n  \"viabilidade\": \"[alta/média/baixa]\",\n  \"documentos_necessarios\": [\"lista de documentos\"],\n  \"proximos_passos\": \"[orientações claras]\",\n  \"prazo_estimado\": \"[tempo estimado]\",\n  \"observacoes\": \"[observações importantes]\"\n}"
+        }
+      },
+      "id": "646e52df-3492-4f9d-8b2c-efba260bd84f",
+      "name": "🔍 Análise Triagem",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "8ac7ce5a-a8eb-493f-a9c7-ab1e5528c9bb",
+      "name": "💾 Salvar Triagem",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.whatsapp.com/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $json.telefone }}\",\n  \"type\": \"template\",\n  \"template\": {\n    \"name\": \"triagem_realizada\",\n    \"language\": {\n      \"code\": \"pt_BR\"\n    },\n    \"components\": [\n      {\n        \"type\": \"body\",\n        \"parameters\": [\n          {\n            \"type\": \"text\",\n            \"text\": \"{{ $json.nome }}\"\n          },\n          {\n            \"type\": \"text\",\n            \"text\": \"{{ $json.tipo_aposentadoria }}\"\n          },\n          {\n            \"type\": \"text\",\n            \"text\": \"{{ $json.prazo_estimado }}\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "id": "74bbf18a-e483-4a6d-8d0e-8bbd12d35efb",
+      "name": "📱 Notificar WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "response-id",
+              "name": "response",
+              "value": "=Triagem realizada com sucesso para {{ $json.nome }}. Tipo de aposentadoria recomendada: {{ $json.tipo_aposentadoria }}. Viabilidade: {{ $json.viabilidade }}. Cliente notificado via WhatsApp.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "58d46d8c-5e7c-4759-8d7e-3136708103b8",
+      "name": "✅ Resposta Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "🎯 Início Triagem": {
+      "main": [
+        [
+          {
+            "node": "🔍 Análise Triagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧠 IA Triagem": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🔍 Análise Triagem",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Análise Triagem": {
+      "main": [
+        [
+          {
+            "node": "💾 Salvar Triagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Salvar Triagem": {
+      "main": [
+        [
+          {
+            "node": "📱 Notificar WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📱 Notificar WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "67534d6c-e602-447a-83ce-5208f67324d0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "099f1e1befc36cb37426544d3db2ed3a697cbeabeec5e3f29e2e2beeccc011e0"
+  },
+  "id": "scHurkv1UeKs2QIy",
+  "tags": []
+}

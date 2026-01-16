@@ -1,0 +1,208 @@
+{
+  "name": "nm42 - Processo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "cc4bab4b-d4c0-475f-9246-26b442b6533b",
+      "name": "🎯 Início Acompanhamento",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "e960df28-de7b-41a9-871a-9fe92df221f3",
+      "name": "🔍 Buscar Processo",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        180,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini-2024-07-18",
+        "options": {}
+      },
+      "id": "a755041a-148e-4e9f-8e87-5441ce909db6",
+      "name": "🧠 IA Acompanhamento",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        380,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Dados do processo para acompanhamento:\n\nNúmero do Processo: {{ $json.numero_processo }}\nStatus Atual: {{ $json.status_atual }}\nData Última Atualização: {{ $json.data_atualizacao }}\nEtapa: {{ $json.etapa }}\nObservações: {{ $json.observacoes }}",
+        "options": {
+          "systemMessage": "Você é um especialista em acompanhamento de processos previdenciários. Sua função é interpretar o status do processo e fornecer informações claras e tranquilizadoras para o cliente idoso.\n\n🎯 SUA MISSÃO:\n1. Interpretar o status atual do processo\n2. Explicar em linguagem simples o que está acontecendo\n3. Informar próximos passos esperados\n4. Calcular prazo estimado para conclusão\n5. Tranquilizar o cliente sobre o andamento\n\n📋 ETAPAS COMUNS DOS PROCESSOS:\n- Protocolo realizado\n- Análise documental\n- Perícia médica (se necessário)\n- Análise técnica\n- Decisão\n- Concessão/Indeferimento\n- Pagamento\n\n💬 LINGUAGEM:\n- Use termos simples, evite juridiquês\n- Seja positivo e tranquilizador\n- Explique cada etapa de forma didática\n- Forneça estimativas realistas de prazo\n\n📝 FORMATO DA RESPOSTA:\n{\n  \"status_explicado\": \"[explicação simples do status]\",\n  \"proximos_passos\": \"[o que vai acontecer agora]\",\n  \"prazo_estimado\": \"[tempo aproximado]\",\n  \"precisa_acao_cliente\": \"[sim/não e o que fazer]\",\n  \"mensagem_tranquilizadora\": \"[mensagem positiva para o cliente]\"\n}"
+        }
+      },
+      "id": "f07b423e-fb44-40b8-bf68-0428ddabccc4",
+      "name": "📊 Análise Status",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        380,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "b6a49de0-8889-4e46-b090-f0aa783e902d",
+      "name": "💾 Atualizar Processo",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        780,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.whatsapp.com/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $('🔍 Buscar Processo').item.json.telefone }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"📋 *Atualização do seu processo de aposentadoria*\\n\\n🔹 *Situação atual:* {{ $json.status_explicado }}\\n\\n🔸 *Próximos passos:* {{ $json.proximos_passos }}\\n\\n⏱️ *Previsão:* {{ $json.prazo_estimado }}\\n\\n{{ $json.mensagem_tranquilizadora }}\\n\\n💬 Qualquer dúvida, pode me procurar. Estou aqui para ajudar!\"\n  }\n}",
+        "options": {}
+      },
+      "id": "32da08d7-9903-4d45-9259-d2d32e73e874",
+      "name": "📱 Enviar Atualização",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "response-acomp",
+              "name": "response",
+              "value": "=Processo consultado com sucesso! Status: {{ $json.status_explicado }}. Cliente notificado via WhatsApp sobre os próximos passos: {{ $json.proximos_passos }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "53f4c0ff-9c73-4c05-b165-3a323ad8b605",
+      "name": "✅ Resposta Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1180,
+        -100
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "🎯 Início Acompanhamento": {
+      "main": [
+        [
+          {
+            "node": "🔍 Buscar Processo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Buscar Processo": {
+      "main": [
+        [
+          {
+            "node": "📊 Análise Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧠 IA Acompanhamento": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "📊 Análise Status",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Análise Status": {
+      "main": [
+        [
+          {
+            "node": "💾 Atualizar Processo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Atualizar Processo": {
+      "main": [
+        [
+          {
+            "node": "📱 Enviar Atualização",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📱 Enviar Atualização": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e81447bc-d150-40a5-8260-0b14ba0ca64c",
+  "meta": {
+    "instanceId": "099f1e1befc36cb37426544d3db2ed3a697cbeabeec5e3f29e2e2beeccc011e0"
+  },
+  "id": "W3xb0vUXuD3iiUuo",
+  "tags": []
+}

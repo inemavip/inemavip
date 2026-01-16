@@ -1,0 +1,62 @@
+﻿Your primary task is to assemble a sophisticated, context-aware AI Agent in n8n. The agent will act as an assistant for a Real Estate Brokerage.
+This requires equipping it with a comprehensive set of tools from Monday.com (for client/deal management) and ClickUp (for task management). You MUST follow the phased assembly process.
+Universal Rules (Mandatory):
+* Stay Focused: Do not navigate away from the n8n tab. If you do, use the browser's "Back" button immediately.
+* Tidy Up Canvas: After connecting any group of nodes, you must right-click the canvas and select "Tidy Up Workflow". A clean canvas is essential for this complex build.
+* Precision is Key: Click on the exact inputs and nodes specified (e.g., the "Tool" input vs. the "Chat Model" input).
+________________
+
+
+THE ASSEMBLY BLUEPRINT
+Phase 1: Build the Core Hub
+1. Add Chat Trigger: Click "Add first step," search for Chat Trigger, and add it.
+2. Add Agent Hub: Click the + after the trigger, search for AI Agent, and add it.
+3. Tidy Up: Right-click the canvas → "Tidy Up Workflow". You should now have a clean, two-node line.
+Phase 2: Connect the Agent's Brain and Memory
+Connect the Brain (Chat Model):
+* Click the + icon on the specific input labeled "Chat Model" on the AI Agent node.
+* Search for and select the OpenAI Chat Model.
+Connect the Memory:
+* Click the + icon on the specific input labeled "Memory" on the AI Agent node.
+* Search for and select Simple Memory.
+Tidy Up: Right-click the canvas → "Tidy Up Workflow". The agent should now have two nodes connected beneath it.
+Phase 3: Arm the Real Estate Agent with Tools
+Business Context: The AI Agent must perform key functions for a real estate brokerage. Monday.com will be used as the CRM for deals and clients. ClickUp will be used for internal tasks and checklists.
+Based on this context, you will now add the following essential tools. You must connect every single one to the "Tool" input on the central AI Agent node.
+Monday.com Toolset (CRM & Deal Management):
+Add "Create New Client" Tool:
+* Click the "Tool" + input on the AI Agent.
+* Search for and select the Monday.com Tool.
+* Set Resource to Board Item and Operation to Create.
+* Return to the canvas and Tidy Up.
+Add "Update Deal Status" Tool:
+* Click the "Tool" + input on the AI Agent.
+* Select the Monday.com Tool.
+* Set Resource to Board Item and Operation to Update.
+* Return to the canvas and Tidy Up.
+Add "Get Client Info" Tool:
+* Click the "Tool" + input on the AI Agent.
+* Select the Monday.com Tool.
+* Set Resource to Board Item and Operation to Get.
+* Return to the canvas and Tidy Up.
+ClickUp Toolset (Task & Process Management):
+Add "Create Closing Checklist" Tool:
+* Click the "Tool" + input on the AI Agent.
+* Search for and select the ClickUp Tool.
+* Set Resource to Checklist and Operation to Create.
+* Return to the canvas and Tidy Up.
+Add "Create Task for Agent" Tool:
+* Click the "Tool" + input on the AI Agent.
+* Select the ClickUp Tool.
+* Set Resource to Task and Operation to Create.
+* Return to the canvas and Tidy Up.
+Add "Log a Comment" Tool:
+* Click the "Tool" + input on the AI Agent.
+* Select the ClickUp Tool.
+* Set Resource to Comment and Operation to Create.
+* Return to the canvas and Tidy Up.
+Phase 4: Final Configuration
+1. Verify the Final Structure: Use the "Tidy Up" command one last time. You should see the AI Agent at the center, connected to the Chat Trigger from above, and connected to the Chat Model, Memory, and a series of six tools (3 Monday.com, 3 ClickUp) from below.
+2. Configure Credentials: Click on each node that has a credential warning (OpenAI, Monday.com, and ClickUp nodes) and select the appropriate credentials from the list for each one.
+3. Activate & Save: Click the "Save" button and then toggle the workflow to "Active".
+4. Done: The assembly is complete. Report success and await further instructions.
